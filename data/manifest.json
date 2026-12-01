@@ -1,0 +1,96 @@
+{
+  "format": "mo-public-snapshot-v1",
+  "files": [
+    {
+      "path": "data/china-exchange-holidays-2026.json",
+      "sha256": "22aae9a2b8dc542e4c33c566992dfb1ff19a9b0c7f6b7edb574d5472ec2c978f",
+      "bytes": 271133,
+      "source_url": "https://marketsopen.today/data/china-exchange-holidays-2026.json",
+      "fetched_at": "2026-12-01T01:55:54.760167+00:00"
+    },
+    {
+      "path": "data/china-exchange-holidays-2026.csv",
+      "sha256": "d46e57f941e3e0d4b3f74829bbc1348bb0aae7bf916a20103e9eaf91fb61fc85",
+      "bytes": 124549,
+      "source_url": "https://marketsopen.today/data/china-exchange-holidays-2026.csv",
+      "fetched_at": "2026-12-01T01:55:54.825560+00:00"
+    },
+    {
+      "path": "data/exchange-holidays-2027.json",
+      "sha256": "a0a298ae5eeba69c610650d59db0e563a4df5b5430cfa3f5f6a6608a2d7145f9",
+      "bytes": 43662,
+      "source_url": "https://marketsopen.today/data/exchange-holidays-2027.json",
+      "fetched_at": "2026-12-01T01:55:54.864024+00:00"
+    },
+    {
+      "path": "data/exchange-holidays-2027.csv",
+      "sha256": "2564afe971e8c571f63f40826cf4ae1bedf3a90a8366e5e9e181e05339b88813",
+      "bytes": 19051,
+      "source_url": "https://marketsopen.today/data/exchange-holidays-2027.csv",
+      "fetched_at": "2026-12-01T01:55:55.101019+00:00"
+    },
+    {
+      "path": "data/exchange-holidays-2028.json",
+      "sha256": "8192762f27e46e37697ea850408903d4840a5b026524f57bf60a3f8a38f20b15",
+      "bytes": 10285,
+      "source_url": "https://marketsopen.today/data/exchange-holidays-2028.json",
+      "fetched_at": "2026-12-01T01:55:55.154432+00:00"
+    },
+    {
+      "path": "data/exchange-holidays-2028.csv",
+      "sha256": "9ac034a4162b39c533a0e5527a983623e64c1368fffbfad2761e8f179afd9545",
+      "bytes": 4150,
+      "source_url": "https://marketsopen.today/data/exchange-holidays-2028.csv",
+      "fetched_at": "2026-12-01T01:55:55.396655+00:00"
+    },
+    {
+      "path": "data/daily-calendars-2026.json",
+      "sha256": "645dc4b6d3a055b61311cae5d8d4eedb2c5f0ac5a97d8d055d7833b72e6e600a",
+      "bytes": 303109,
+      "source_url": "https://marketsopen.today/data/daily-calendars-2026.json",
+      "fetched_at": "2026-12-01T01:55:55.769003+00:00"
+    },
+    {
+      "path": "data/daily-calendars-2026.csv",
+      "sha256": "9a9b5aeec664c26d24d47557a325c47e7cfa030fef462bf284f87ed7df1c14a1",
+      "bytes": 82602,
+      "source_url": "https://marketsopen.today/data/daily-calendars-2026.csv",
+      "fetched_at": "2026-12-01T01:55:56.285300+00:00"
+    },
+    {
+      "path": "data/daily-calendars-2026.manifest.json",
+      "sha256": "4f9b4976e49da389c6379f542d7631f06bba957bb9c2f55e0ec11c057a23947c",
+      "bytes": 1988,
+      "source_url": "https://marketsopen.today/data/daily-calendars-2026.manifest.json",
+      "fetched_at": "2026-12-01T01:55:56.687553+00:00"
+    },
+    {
+      "path": "data/daily-calendar.schema.json",
+      "sha256": "decd7a95a9a5847c774e9931d0c6d114b5e7dd67db8122044e8fbd73e0c19feb",
+      "bytes": 3197,
+      "source_url": "https://marketsopen.today/data/daily-calendar.schema.json",
+      "fetched_at": "2026-12-01T01:55:57.106442+00:00"
+    },
+    {
+      "path": "data/calendar-fact-changes.json",
+      "sha256": "4412cbb8f37f403ac0b512e5da31ca69806236c2282d48934858413afc303c24",
+      "bytes": 210,
+      "source_url": "https://marketsopen.today/data/calendar-fact-changes.json",
+      "fetched_at": "2026-12-01T01:55:57.489159+00:00"
+    },
+    {
+      "path": "data/calendar-verification-cases.json",
+      "sha256": "4b9306df858740d182cad322c7f120c17d790533f86d9005900ee48a779fe65d",
+      "bytes": 29517,
+      "source_url": "https://marketsopen.today/data/calendar-verification-cases.json",
+      "fetched_at": "2026-12-01T01:55:57.903019+00:00"
+    },
+    {
+      "path": "openapi.json",
+      "sha256": "f825632f549bdc35507f6d6c21c527ec4469285f39ebea31600e05620cecdcd1",
+      "bytes": 150789,
+      "source_url": "https://marketsopen.today/openapi.json",
+      "fetched_at": "2026-12-01T01:55:57.955214+00:00"
+    }
+  ]
+}

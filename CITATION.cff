@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: dataset
+message: "Please cite Markets Open and the exact snapshot/release; DOI pending Zenodo activation."
+title: "Exchange holiday calendars / 交易所休市日历"
+authors:
+  - family-names: Wang
+    given-names: Bruce
+url: "https://github.com/futuresclock/exchange-holiday-calendars"
+repository-code: "https://github.com/futuresclock/exchange-holiday-calendars"
+abstract: "Weekly byte-preserving snapshots of Markets Open's freely published exchange holiday calendars, daily calendar rows, schema, checksums, public fact revisions and verification cases."
+keywords:
+  - exchange calendars
+  - market holidays
+  - trading days
+  - Stock Connect
+  - open data
+license: CC-BY-4.0
+# DOI: [ZENODO_DOI_PENDING]
+# Bruce enables Zenodo integration; Claude fills the assigned DOI after the first Release.

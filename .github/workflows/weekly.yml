@@ -1,0 +1,50 @@
+name: Weekly public calendars
+
+on:
+  schedule:
+    - cron: '29 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-public-calendars
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test updater
+        run: python3 -m unittest discover -s tests -v
+      - name: Refresh public data and OpenAPI contract
+        run: python3 scripts/update.py
+      - name: Commit changed snapshots and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- data/ openapi.json
+          if git diff --cached --quiet; then
+            printf '%s\n' 'No data changes; no commit, tag or release.'
+            exit 0
+          fi
+          tag="v$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}"
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            printf '%s\n' "Tag $tag already exists; review the previous run."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update public calendars $tag"
+          git tag "$tag"
+          git push --atomic origin "HEAD:${GITHUB_REF_NAME}" "refs/tags/$tag"
+          gh release create "$tag" --verify-tag --title "$tag" --generate-notes

@@ -1,0 +1,19 @@
+{
+  "title": "Exchange holiday calendars / 交易所休市日历",
+  "upload_type": "dataset",
+  "description": "<p>Weekly, byte-preserving snapshots of the freely published exchange holiday and daily calendar files from <a href=\"https://marketsopen.today/datasets\">Markets Open</a>, including public provenance, schema, checksums, fact revisions and verification examples. Source qualifications and unknowns are preserved. Official exchange publications prevail. Paid packs and subscriber alerts are excluded. Calendar facts are CC BY 4.0; third-party source documents are not relicensed.</p>",
+  "creators": [
+    {"name": "Wang, Bruce"}
+  ],
+  "keywords": [
+    "exchange calendars", "market holidays", "trading days", "Stock Connect", "open data"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://marketsopen.today/datasets",
+      "relation": "isSupplementTo"
+    }
+  ]
+}

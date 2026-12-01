@@ -1,0 +1,5487 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "Markets Open Trading-day API",
+    "version": "1.2.0-preview",
+    "description": "Preview, not a live-session service. false = confirmed closed; null = unknown; HTTP error = no answer. Date-independent version metadata is shared by HTML and API. Data is CC BY 4.0 with attribution (https://marketsopen.today/datasets#use-our-data); please identify your client in the User-Agent with a contact URL or email, e.g. MyApp/1.2 (+https://example.com/contact)."
+  },
+  "servers": [
+    {
+      "url": "https://marketsopen.today"
+    }
+  ],
+  "paths": {
+    "/api/mismatch/{pair}/2026.json": {
+      "get": {
+        "operationId": "latestMismatchSnapshot",
+        "summary": "Latest frozen local daytime calendar comparison; revalidates, no query parameters",
+        "parameters": [
+          {
+            "name": "pair",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shfe-lme",
+                "shfe-comex"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MismatchSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mismatch/{pair}/2026/{sha256}.json": {
+      "get": {
+        "operationId": "immutableMismatchSnapshot",
+        "summary": "Stored canonical JSON snapshot addressed by SHA-256; immutable, no runtime recalculation",
+        "parameters": [
+          {
+            "name": "pair",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "shfe-lme",
+                "shfe-comex"
+              ]
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MismatchSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trading-days/next": {
+      "get": {
+        "operationId": "nthTradingDay",
+        "summary": "Next or Nth shared trading date after an exclusive calendar date; stops at uncertain coverage",
+        "parameters": [
+          {
+            "name": "markets",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "One or two unique IDs from SSE,HKEX,NB,SB. Shared calendar-date labels, not simultaneous sessions or settlement eligibility."
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 366,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextTradingDayResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trading-days": {
+      "get": {
+        "operationId": "tradingDayRange",
+        "summary": "Trading-day counts and shared dates; unknowns produce bounds, half days count as one",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "markets",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Comma-separated SSE,HKEX,NB,SB; unique IDs only"
+            }
+          },
+          {
+            "name": "include_start",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "include_end",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradingDaysResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schedules": {
+      "get": {
+        "operationId": "defaultSchedules",
+        "summary": "Common-product local-date intervals; strict venue status is separate",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "market",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SGX",
+                "CME",
+                "ICE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultSchedulesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "operationId": "allMarketStatus",
+        "summary": "All markets for one date",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets/{id}/status": {
+      "get": {
+        "operationId": "marketStatus",
+        "summary": "One scoped market, including recovery context",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Case-insensitive registered scoped-market ID.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX",
+                "SGE",
+                "SSE",
+                "SZSE",
+                "BSE",
+                "HKEX",
+                "NB",
+                "SB",
+                "TWSE",
+                "KRX",
+                "JPX",
+                "SGX",
+                "BMD",
+                "LME",
+                "ICE",
+                "COMEX",
+                "CBOT",
+                "CME",
+                "NYSE"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets/{id}/holidays": {
+      "get": {
+        "operationId": "marketHolidays",
+        "summary": "Named annual holidays; ordinary weekends excluded",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Case-insensitive registered scoped-market ID.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX",
+                "SGE",
+                "SSE",
+                "SZSE",
+                "BSE",
+                "HKEX",
+                "NB",
+                "SB",
+                "TWSE",
+                "KRX",
+                "JPX",
+                "SGX",
+                "BMD",
+                "LME",
+                "ICE",
+                "COMEX",
+                "CBOT",
+                "CME",
+                "NYSE"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 2024,
+              "maximum": 2028
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidaysResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets/{id}/next-closure": {
+      "get": {
+        "operationId": "nextClosure",
+        "summary": "Next closed date or NEW named closure; current recovery context is separate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Case-insensitive registered scoped-market ID.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX",
+                "SGE",
+                "SSE",
+                "SZSE",
+                "BSE",
+                "HKEX",
+                "NB",
+                "SB",
+                "TWSE",
+                "KRX",
+                "JPX",
+                "SGX",
+                "BMD",
+                "LME",
+                "ICE",
+                "COMEX",
+                "CBOT",
+                "CME",
+                "NYSE"
+              ]
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "any",
+                "holiday"
+              ],
+              "default": "any"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextClosureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "products",
+        "summary": "Mainland futures products: published day and night hours (Beijing time)",
+        "parameters": [
+          {
+            "name": "market",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/markets/{id}/products/{code}/status": {
+      "get": {
+        "operationId": "productStatus",
+        "summary": "One product on one date: the exchange calendar answer plus the product night session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Case-insensitive registered scoped-market ID.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX",
+                "SGE",
+                "SSE",
+                "SZSE",
+                "BSE",
+                "HKEX",
+                "NB",
+                "SB",
+                "TWSE",
+                "KRX",
+                "JPX",
+                "SGX",
+                "BMD",
+                "LME",
+                "ICE",
+                "COMEX",
+                "CBOT",
+                "CME",
+                "NYSE"
+              ]
+            }
+          },
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "Product code, case-insensitive (cu, au, MA, IF …).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,2}$"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-backed response; unknowns are explicit. Preview has no SLA.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters or unsupported point-in-time request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown endpoint/market",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Evaluation rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unresolved source conflict or unavailable limiter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NightSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "basis",
+          "has",
+          "reason",
+          "trading_date",
+          "civil_date"
+        ],
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "civil_evening",
+              "trading_date"
+            ]
+          },
+          "has": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trading_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "civil_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "applies_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "has": {
+                  "not": {
+                    "const": true
+                  }
+                }
+              },
+              "required": [
+                "has"
+              ]
+            },
+            "then": {
+              "properties": {
+                "trading_date": {
+                  "const": null
+                },
+                "civil_date": {
+                  "const": null
+                }
+              }
+            }
+          }
+        ]
+      },
+      "FieldProvenance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ids",
+          "source_urls",
+          "notice_ids",
+          "derivation",
+          "source_checked_at",
+          "verified_at"
+        ],
+        "properties": {
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "derivation": {
+            "type": "string"
+          },
+          "source_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "ScheduleContext": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_id",
+          "date",
+          "mode",
+          "closure_start",
+          "closure_end",
+          "reopens_on",
+          "night_resumes_on",
+          "night_trading_date",
+          "next_holiday_on",
+          "next_no_night_on",
+          "source_urls",
+          "coverage_end"
+        ],
+        "properties": {
+          "market_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "closed",
+              "no_night",
+              "trading_day"
+            ]
+          },
+          "closure_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "closure_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "reopens_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "night_resumes_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "night_trading_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "next_holiday_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "next_no_night_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SourceRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "publisher",
+          "title",
+          "url",
+          "source_type",
+          "source_checked_at",
+          "check_method",
+          "verified_at",
+          "verified_by",
+          "review_state",
+          "rights_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "official",
+              "secondary"
+            ]
+          },
+          "source_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "check_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "verified_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "imported",
+              "source_checked",
+              "verified"
+            ]
+          },
+          "rights_status": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence_file": {
+            "type": "string",
+            "description": "Repository-relative audit reference; not a public asset URL."
+          }
+        }
+      },
+      "MarketDayRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_id",
+          "date",
+          "scope",
+          "scope_label",
+          "time_zone",
+          "status",
+          "is_trading_day",
+          "night_session",
+          "incoming_night_session",
+          "settlement",
+          "settlement_status",
+          "reason",
+          "reason_zh",
+          "holiday_id",
+          "adjusted_workday",
+          "notes",
+          "review_state",
+          "source_type",
+          "source_url",
+          "discovery_url",
+          "source_id",
+          "source_checked_at",
+          "check_method",
+          "verified_at",
+          "changed_at",
+          "changed_by_notice",
+          "rights_status",
+          "field_provenance",
+          "source_urls",
+          "audit_notice_ids",
+          "applied_notice_ids",
+          "data_version",
+          "coverage_start",
+          "coverage_end"
+        ],
+        "properties": {
+          "market_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "irregular",
+              "unknown"
+            ]
+          },
+          "is_trading_day": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "night_session": {
+            "$ref": "#/components/schemas/NightSession"
+          },
+          "incoming_night_session": {
+            "$ref": "#/components/schemas/NightSession"
+          },
+          "settlement": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Independent clearing-calendar evidence required; null is NOT false."
+          },
+          "settlement_status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holiday_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adjusted_workday": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "imported",
+              "source_checked",
+              "verified"
+            ]
+          },
+          "source_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "official",
+              "secondary",
+              null
+            ]
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "discovery_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "check_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Human sign-off only, not a source-fetch timestamp."
+          },
+          "changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "changed_by_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rights_status": {
+            "type": "string"
+          },
+          "field_provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "is_trading_day",
+              "night_session",
+              "incoming_night_session",
+              "settlement"
+            ],
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "is_trading_day": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "night_session": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "incoming_night_session": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "settlement": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              }
+            }
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "audit_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applied_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "coverage_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "NextClosureRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_id",
+          "date",
+          "scope",
+          "scope_label",
+          "time_zone",
+          "status",
+          "is_trading_day",
+          "night_session",
+          "incoming_night_session",
+          "settlement",
+          "settlement_status",
+          "reason",
+          "reason_zh",
+          "holiday_id",
+          "adjusted_workday",
+          "notes",
+          "review_state",
+          "source_type",
+          "source_url",
+          "discovery_url",
+          "source_id",
+          "source_checked_at",
+          "check_method",
+          "verified_at",
+          "changed_at",
+          "changed_by_notice",
+          "rights_status",
+          "field_provenance",
+          "source_urls",
+          "audit_notice_ids",
+          "applied_notice_ids",
+          "data_version",
+          "coverage_start",
+          "coverage_end",
+          "days_away"
+        ],
+        "properties": {
+          "market_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "irregular",
+              "unknown"
+            ]
+          },
+          "is_trading_day": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "night_session": {
+            "$ref": "#/components/schemas/NightSession"
+          },
+          "incoming_night_session": {
+            "$ref": "#/components/schemas/NightSession"
+          },
+          "settlement": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "settlement_status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holiday_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adjusted_workday": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "imported",
+              "source_checked",
+              "verified"
+            ]
+          },
+          "source_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "official",
+              "secondary",
+              null
+            ]
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "discovery_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "check_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "changed_by_notice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rights_status": {
+            "type": "string"
+          },
+          "field_provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "is_trading_day",
+              "night_session",
+              "incoming_night_session",
+              "settlement"
+            ],
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "is_trading_day": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "night_session": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "incoming_night_session": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              "settlement": {
+                "$ref": "#/components/schemas/FieldProvenance"
+              }
+            }
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "audit_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applied_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "coverage_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "days_away": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "AllStatusResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "date",
+          "china",
+          "coverage_status",
+          "markets"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "china": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "total",
+              "covered",
+              "pending",
+              "complete",
+              "open",
+              "closed"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "unknown",
+                  "closed",
+                  "open",
+                  "mixed"
+                ]
+              },
+              "total": {
+                "type": "integer"
+              },
+              "covered": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "open": {
+                "type": "integer"
+              },
+              "closed": {
+                "type": "integer"
+              }
+            }
+          },
+          "coverage_status": {
+            "type": "string",
+            "enum": [
+              "partial",
+              "complete"
+            ]
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDayRecord"
+            }
+          }
+        }
+      },
+      "MarketStatusResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "date",
+          "schedule_context",
+          "record",
+          "calendar_tier",
+          "provisional",
+          "calendar_fact"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "schedule_context": {
+            "$ref": "#/components/schemas/ScheduleContext"
+          },
+          "record": {
+            "$ref": "#/components/schemas/MarketDayRecord"
+          },
+          "calendar_tier": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "provisional",
+              "unknown"
+            ]
+          },
+          "provisional": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "market_id",
+                  "status",
+                  "is_trading_day",
+                  "holiday_id",
+                  "holiday_name",
+                  "holiday_zh",
+                  "adjusted_workday",
+                  "night_session",
+                  "is_half_day",
+                  "calendar_tier",
+                  "basis",
+                  "derivation_rule_id",
+                  "basis_source",
+                  "pending"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "market_id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  },
+                  "is_trading_day": {
+                    "type": "boolean"
+                  },
+                  "holiday_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "holiday_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "holiday_zh": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "adjusted_workday": {
+                    "type": "boolean"
+                  },
+                  "night_session": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "has",
+                      "reason"
+                    ],
+                    "properties": {
+                      "has": {
+                        "type": "null"
+                      },
+                      "reason": {
+                        "const": "unknown_under_rule"
+                      }
+                    }
+                  },
+                  "is_half_day": {
+                    "type": "null"
+                  },
+                  "calendar_tier": {
+                    "const": "provisional"
+                  },
+                  "basis": {
+                    "const": "rule_derived"
+                  },
+                  "derivation_rule_id": {
+                    "type": "string",
+                    "enum": [
+                      "cn-statecouncil-v1",
+                      "hk-gazette-v1"
+                    ]
+                  },
+                  "basis_source": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": [
+                      "url",
+                      "published_at",
+                      "sha256"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "published_at": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "retrieved_at": {
+                        "type": "string"
+                      },
+                      "retrieved_by": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "pending": {
+                    "const": "exchange_notice"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rule-derived answer beside an unknown core record; never verified data."
+          },
+          "calendar_fact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "status_reason",
+              "source_published_at",
+              "last_verified_at",
+              "verified_at",
+              "valid_through"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unknown"
+                ]
+              },
+              "status_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "rule_derived",
+                  "estimated",
+                  "reference_hours",
+                  "awaiting_announcement",
+                  "expired",
+                  "not_verified",
+                  null
+                ]
+              },
+              "source_published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+              },
+              "last_verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Alias of last_verified_at, kept for one data version."
+              },
+              "valid_through": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "description": "Card A3 fact envelope (docs/DATA-CONTRACT.md): status, status_reason, source_published_at and last_verified_at as of the request date; past valid_through the value is null and status unknown (reason expired). generated_at is in the response metadata."
+          }
+        }
+      },
+      "HolidaysResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "market_id",
+          "year",
+          "scope",
+          "coverage",
+          "review_state",
+          "calendar_tier",
+          "provisional",
+          "holidays",
+          "half_days",
+          "calendar_fact",
+          "year_fact"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "market_id": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "loaded",
+              "not_loaded"
+            ]
+          },
+          "review_state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "imported",
+              "source_checked",
+              "verified"
+            ]
+          },
+          "calendar_tier": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "provisional",
+              "unknown"
+            ]
+          },
+          "provisional": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "market_id",
+                  "year",
+                  "calendar_tier",
+                  "basis",
+                  "derivation_rule_id",
+                  "basis_source",
+                  "pending",
+                  "notice_title",
+                  "evidence_pack",
+                  "unknown",
+                  "closures"
+                ],
+                "properties": {
+                  "market_id": {
+                    "type": "string"
+                  },
+                  "year": {
+                    "type": "integer"
+                  },
+                  "calendar_tier": {
+                    "const": "provisional"
+                  },
+                  "basis": {
+                    "const": "rule_derived"
+                  },
+                  "derivation_rule_id": {
+                    "type": "string",
+                    "enum": [
+                      "cn-statecouncil-v1",
+                      "hk-gazette-v1"
+                    ]
+                  },
+                  "basis_source": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": [
+                      "url",
+                      "published_at",
+                      "sha256"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "published_at": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "retrieved_at": {
+                        "type": "string"
+                      },
+                      "retrieved_by": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "pending": {
+                    "const": "exchange_notice"
+                  },
+                  "notice_title": {
+                    "type": "string"
+                  },
+                  "evidence_pack": {
+                    "type": "string"
+                  },
+                  "unknown": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "closures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "date",
+                        "holiday_id",
+                        "name",
+                        "zh"
+                      ],
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "holiday_id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "zh": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holidays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "zh",
+                "start",
+                "end",
+                "record"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "zh": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "record": {
+                  "$ref": "#/components/schemas/MarketDayRecord"
+                }
+              }
+            }
+          },
+          "half_days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "name"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "zh": {
+                  "type": "string"
+                },
+                "close_time": {
+                  "type": "string",
+                  "pattern": "^\\d{2}:\\d{2}$",
+                  "description": "Local early-close time for US venues; absent for HKEX half days"
+                },
+                "close_zone": {
+                  "type": "string",
+                  "enum": [
+                    "CT",
+                    "ET",
+                    "UK"
+                  ]
+                }
+              }
+            }
+          },
+          "calendar_fact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "status_reason",
+              "source_published_at",
+              "last_verified_at",
+              "verified_at",
+              "valid_through"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unknown"
+                ]
+              },
+              "status_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "rule_derived",
+                  "estimated",
+                  "reference_hours",
+                  "awaiting_announcement",
+                  "expired",
+                  "not_verified",
+                  null
+                ]
+              },
+              "source_published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+              },
+              "last_verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Alias of last_verified_at, kept for one data version."
+              },
+              "valid_through": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "description": "Card A3 fact envelope (docs/DATA-CONTRACT.md): status, status_reason, source_published_at and last_verified_at as of the request date; past valid_through the value is null and status unknown (reason expired). generated_at is in the response metadata."
+          },
+          "year_fact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "status_reason",
+              "source_published_at",
+              "last_verified_at",
+              "verified_at",
+              "valid_through"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unknown"
+                ]
+              },
+              "status_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "rule_derived",
+                  "estimated",
+                  "reference_hours",
+                  "awaiting_announcement",
+                  "expired",
+                  "not_verified",
+                  null
+                ]
+              },
+              "source_published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+              },
+              "last_verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Alias of last_verified_at, kept for one data version."
+              },
+              "valid_through": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "description": "A3: envelope of the requested year's list — the verified calendar, the provisional derivation, or unknown (awaiting_announcement)."
+          }
+        }
+      },
+      "NextClosureResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "market_id",
+          "after",
+          "kind",
+          "schedule_context",
+          "record",
+          "coverage_status",
+          "note"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "market_id": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "any",
+              "holiday"
+            ]
+          },
+          "schedule_context": {
+            "$ref": "#/components/schemas/ScheduleContext"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextClosureRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "not_found_in_loaded_coverage"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "data_version"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "data_version": {
+            "type": "string"
+          }
+        }
+      },
+      "DefaultSchedule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_id",
+          "date",
+          "date_basis",
+          "scope",
+          "scope_label",
+          "scope_label_zh",
+          "products",
+          "time_zone",
+          "zone_label",
+          "zone_label_zh",
+          "status",
+          "has_scheduled_session",
+          "schedule_complete",
+          "regular_hours",
+          "regular_hours_zh",
+          "hours_fact",
+          "sessions",
+          "session_groups",
+          "reason",
+          "reason_zh",
+          "exception_note",
+          "exception_note_zh",
+          "calendar_source",
+          "regular_source_url",
+          "source_urls",
+          "coverage_start",
+          "coverage_end",
+          "default_schedule_data_version",
+          "is_live_status",
+          "human_verification_complete",
+          "settlement"
+        ],
+        "properties": {
+          "market_id": {
+            "enum": [
+              "SGX",
+              "CME",
+              "ICE"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "date_basis": {
+            "const": "local_calendar_schedule"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "scope_label": {
+            "type": "string"
+          },
+          "scope_label_zh": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "zone_label": {
+            "type": "string"
+          },
+          "zone_label_zh": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "scheduled",
+              "adjusted",
+              "overnight_only",
+              "evening_open",
+              "unconfirmed",
+              "closed"
+            ]
+          },
+          "has_scheduled_session": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "schedule_complete": {
+            "type": "boolean"
+          },
+          "regular_hours": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regular_hours_zh": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours_fact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "status_reason",
+              "source_published_at",
+              "last_verified_at",
+              "verified_at",
+              "valid_through"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unknown"
+                ]
+              },
+              "status_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "rule_derived",
+                  "estimated",
+                  "reference_hours",
+                  "awaiting_announcement",
+                  "expired",
+                  "not_verified",
+                  null
+                ]
+              },
+              "source_published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+              },
+              "last_verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Alias of last_verified_at, kept for one data version."
+              },
+              "valid_through": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "description": "Card A3 fact envelope (docs/DATA-CONTRACT.md): status, status_reason, source_published_at and last_verified_at as of the request date; past valid_through the value is null and status unknown (reason expired). generated_at is in the response metadata."
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end",
+                "session_anchor_date"
+              ],
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                },
+                "end": {
+                  "type": "string",
+                  "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+                },
+                "session_anchor_date": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          },
+          "session_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "name_zh",
+                "products",
+                "sessions"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "name_zh": {
+                  "type": "string"
+                },
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "sessions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start",
+                      "end",
+                      "session_anchor_date"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "string",
+                        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                      },
+                      "end": {
+                        "type": "string",
+                        "pattern": "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+                      },
+                      "session_anchor_date": {
+                        "type": "string",
+                        "format": "date"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exception_note": {
+            "type": "string"
+          },
+          "exception_note_zh": {
+            "type": "string"
+          },
+          "calendar_source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_type",
+              "source_checked_at",
+              "verified_at",
+              "verified_by",
+              "rights_status",
+              "url",
+              "notes"
+            ],
+            "properties": {
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "inherited_repository"
+                ]
+              },
+              "source_checked_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "verified_at": {
+                "type": "null"
+              },
+              "verified_by": {
+                "type": "null"
+              },
+              "rights_status": {
+                "const": "pending_review"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "notes": {
+                "type": "string"
+              },
+              "upstream_commit": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{40}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "regular_source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverage_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "coverage_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "default_schedule_data_version": {
+            "const": "2026.09.28.2"
+          },
+          "is_live_status": {
+            "const": false
+          },
+          "human_verification_complete": {
+            "const": false
+          },
+          "settlement": {
+            "type": "null"
+          }
+        }
+      },
+      "ProductSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "market_id",
+          "code",
+          "name",
+          "name_zh",
+          "category",
+          "day_sessions",
+          "night_session",
+          "listed",
+          "notes",
+          "notes_zh",
+          "hours_source_id",
+          "hours_verified",
+          "hours_fact"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "SHFE.cu",
+              "SHFE.al",
+              "SHFE.zn",
+              "SHFE.pb",
+              "SHFE.ni",
+              "SHFE.sn",
+              "SHFE.ao",
+              "SHFE.ad",
+              "SHFE.au",
+              "SHFE.ag",
+              "SHFE.rb",
+              "SHFE.wr",
+              "SHFE.hc",
+              "SHFE.ss",
+              "SHFE.fu",
+              "SHFE.bu",
+              "SHFE.ru",
+              "SHFE.br",
+              "SHFE.sp",
+              "SHFE.op",
+              "INE.sc",
+              "INE.lu",
+              "INE.nr",
+              "INE.bc",
+              "INE.ec",
+              "DCE.a",
+              "DCE.b",
+              "DCE.m",
+              "DCE.y",
+              "DCE.p",
+              "DCE.c",
+              "DCE.cs",
+              "DCE.rr",
+              "DCE.jd",
+              "DCE.lh",
+              "DCE.fb",
+              "DCE.bb",
+              "DCE.lg",
+              "DCE.i",
+              "DCE.j",
+              "DCE.jm",
+              "DCE.l",
+              "DCE.v",
+              "DCE.pp",
+              "DCE.l-f",
+              "DCE.v-f",
+              "DCE.pp-f",
+              "DCE.eg",
+              "DCE.eb",
+              "DCE.pg",
+              "DCE.bz",
+              "CZCE.WH",
+              "CZCE.PM",
+              "CZCE.CF",
+              "CZCE.CY",
+              "CZCE.SR",
+              "CZCE.OI",
+              "CZCE.SO",
+              "CZCE.RI",
+              "CZCE.LR",
+              "CZCE.JR",
+              "CZCE.RS",
+              "CZCE.RM",
+              "CZCE.AP",
+              "CZCE.CJ",
+              "CZCE.PK",
+              "CZCE.TA",
+              "CZCE.MA",
+              "CZCE.FG",
+              "CZCE.SA",
+              "CZCE.UR",
+              "CZCE.SF",
+              "CZCE.SM",
+              "CZCE.PF",
+              "CZCE.PX",
+              "CZCE.SH",
+              "CZCE.PR",
+              "CZCE.PL",
+              "CZCE.ZC",
+              "GFEX.si",
+              "GFEX.lc",
+              "GFEX.ps",
+              "GFEX.pt",
+              "GFEX.pd",
+              "CFFEX.IF",
+              "CFFEX.IH",
+              "CFFEX.IC",
+              "CFFEX.IM",
+              "CFFEX.TS",
+              "CFFEX.TF",
+              "CFFEX.T",
+              "CFFEX.TL"
+            ]
+          },
+          "market_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "day_sessions": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "night_session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "start",
+                  "end",
+                  "ends_next_day"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "ends_next_day": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "listed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hours_source_id": {
+            "type": "string"
+          },
+          "hours_verified": {
+            "type": "boolean"
+          },
+          "hours_fact": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "status_reason",
+                  "source_published_at",
+                  "last_verified_at",
+                  "verified_at",
+                  "valid_through"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "verified",
+                      "provisional",
+                      "unknown"
+                    ]
+                  },
+                  "status_reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "rule_derived",
+                      "estimated",
+                      "reference_hours",
+                      "awaiting_announcement",
+                      "expired",
+                      "not_verified",
+                      null
+                    ]
+                  },
+                  "source_published_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+                  },
+                  "last_verified_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  },
+                  "verified_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date",
+                    "description": "Alias of last_verified_at, kept for one data version."
+                  },
+                  "valid_through": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                },
+                "description": "Card A3 fact envelope (docs/DATA-CONTRACT.md): status, status_reason, source_published_at and last_verified_at as of the request date; past valid_through the value is null and status unknown (reason expired). generated_at is in the response metadata."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProductsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "product_data_date",
+          "products"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "product_data_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSummary"
+            }
+          }
+        }
+      },
+      "ProductStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "market_id",
+          "code",
+          "name",
+          "name_zh",
+          "category",
+          "date",
+          "time_zone",
+          "status",
+          "is_trading_day",
+          "reason",
+          "reason_zh",
+          "holiday_id",
+          "day_sessions",
+          "night_session",
+          "incoming_night_session",
+          "regular_hours",
+          "hours_fact",
+          "listed",
+          "notes",
+          "notes_zh",
+          "hours_source",
+          "evidence_urls",
+          "calendar_source_url",
+          "calendar_verified_at",
+          "verified_at"
+        ],
+        "properties": {
+          "product_id": {
+            "enum": [
+              "SHFE.cu",
+              "SHFE.al",
+              "SHFE.zn",
+              "SHFE.pb",
+              "SHFE.ni",
+              "SHFE.sn",
+              "SHFE.ao",
+              "SHFE.ad",
+              "SHFE.au",
+              "SHFE.ag",
+              "SHFE.rb",
+              "SHFE.wr",
+              "SHFE.hc",
+              "SHFE.ss",
+              "SHFE.fu",
+              "SHFE.bu",
+              "SHFE.ru",
+              "SHFE.br",
+              "SHFE.sp",
+              "SHFE.op",
+              "INE.sc",
+              "INE.lu",
+              "INE.nr",
+              "INE.bc",
+              "INE.ec",
+              "DCE.a",
+              "DCE.b",
+              "DCE.m",
+              "DCE.y",
+              "DCE.p",
+              "DCE.c",
+              "DCE.cs",
+              "DCE.rr",
+              "DCE.jd",
+              "DCE.lh",
+              "DCE.fb",
+              "DCE.bb",
+              "DCE.lg",
+              "DCE.i",
+              "DCE.j",
+              "DCE.jm",
+              "DCE.l",
+              "DCE.v",
+              "DCE.pp",
+              "DCE.l-f",
+              "DCE.v-f",
+              "DCE.pp-f",
+              "DCE.eg",
+              "DCE.eb",
+              "DCE.pg",
+              "DCE.bz",
+              "CZCE.WH",
+              "CZCE.PM",
+              "CZCE.CF",
+              "CZCE.CY",
+              "CZCE.SR",
+              "CZCE.OI",
+              "CZCE.SO",
+              "CZCE.RI",
+              "CZCE.LR",
+              "CZCE.JR",
+              "CZCE.RS",
+              "CZCE.RM",
+              "CZCE.AP",
+              "CZCE.CJ",
+              "CZCE.PK",
+              "CZCE.TA",
+              "CZCE.MA",
+              "CZCE.FG",
+              "CZCE.SA",
+              "CZCE.UR",
+              "CZCE.SF",
+              "CZCE.SM",
+              "CZCE.PF",
+              "CZCE.PX",
+              "CZCE.SH",
+              "CZCE.PR",
+              "CZCE.PL",
+              "CZCE.ZC",
+              "GFEX.si",
+              "GFEX.lc",
+              "GFEX.ps",
+              "GFEX.pt",
+              "GFEX.pd",
+              "CFFEX.IF",
+              "CFFEX.IH",
+              "CFFEX.IC",
+              "CFFEX.IM",
+              "CFFEX.TS",
+              "CFFEX.TF",
+              "CFFEX.T",
+              "CFFEX.TL"
+            ]
+          },
+          "market_id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "irregular",
+              "unknown"
+            ]
+          },
+          "is_trading_day": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "holiday_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "day_sessions": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "night_session": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "has",
+              "start",
+              "end",
+              "ends_next_day",
+              "trading_date",
+              "civil_date",
+              "reason"
+            ],
+            "properties": {
+              "has": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ends_next_day": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "trading_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "civil_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "has": {
+                      "not": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "has"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "trading_date": {
+                      "const": null
+                    },
+                    "civil_date": {
+                      "const": null
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "incoming_night_session": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "has",
+              "start",
+              "end",
+              "ends_next_day",
+              "trading_date",
+              "civil_date",
+              "reason"
+            ],
+            "properties": {
+              "has": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "start": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "end": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ends_next_day": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "trading_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "civil_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "has": {
+                      "not": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "has"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "trading_date": {
+                      "const": null
+                    },
+                    "civil_date": {
+                      "const": null
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "regular_hours": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "day_sessions",
+                  "night_session"
+                ],
+                "properties": {
+                  "day_sessions": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "night_session": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "start",
+                          "end",
+                          "ends_next_day"
+                        ],
+                        "properties": {
+                          "start": {
+                            "type": "string",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                          },
+                          "end": {
+                            "type": "string",
+                            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+                          },
+                          "ends_next_day": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours_fact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "status_reason",
+              "source_published_at",
+              "last_verified_at",
+              "verified_at",
+              "valid_through"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "provisional",
+                  "unknown"
+                ]
+              },
+              "status_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "rule_derived",
+                  "estimated",
+                  "reference_hours",
+                  "awaiting_announcement",
+                  "expired",
+                  "not_verified",
+                  null
+                ]
+              },
+              "source_published_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}(?:-\\d{2})?$"
+              },
+              "last_verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Alias of last_verified_at, kept for one data version."
+              },
+              "valid_through": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            },
+            "description": "Card A3 fact envelope (docs/DATA-CONTRACT.md): status, status_reason, source_published_at and last_verified_at as of the request date; past valid_through the value is null and status unknown (reason expired). generated_at is in the response metadata."
+          },
+          "listed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hours_source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "publisher",
+              "url",
+              "source_type",
+              "source_checked_at",
+              "verified_at",
+              "verified_by",
+              "rights_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "publisher": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "source_type": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "secondary"
+                ]
+              },
+              "source_checked_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "verified_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rights_status": {
+                "type": "string"
+              }
+            }
+          },
+          "evidence_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "calendar_source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "calendar_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "ProductStatusResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "date",
+          "record"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ProductStatus"
+          }
+        }
+      },
+      "DefaultSchedulesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "date",
+          "default_schedule_data_version",
+          "defaults"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "local_calendar_schedule"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "default_schedule_data_version": {
+            "const": "2026.09.28.2"
+          },
+          "defaults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DefaultSchedule"
+            }
+          }
+        }
+      },
+      "TradingDaysResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "start",
+          "end",
+          "include_start",
+          "include_end",
+          "days",
+          "markets",
+          "common"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          },
+          "include_start": {
+            "type": "boolean"
+          },
+          "include_end": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "markets",
+                "common"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "markets": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "SSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "HKEX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "NB": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "SB": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "common": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "market_id",
+                "scope",
+                "time_zone",
+                "endpoints",
+                "known_count",
+                "unknown_count",
+                "complete",
+                "total",
+                "lower",
+                "upper",
+                "half_day_count",
+                "source_urls",
+                "data_version"
+              ],
+              "properties": {
+                "market_id": {
+                  "enum": [
+                    "SSE",
+                    "HKEX",
+                    "NB",
+                    "SB"
+                  ]
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "time_zone": {
+                  "type": "string"
+                },
+                "endpoints": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end",
+                    "include_start",
+                    "include_end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "include_start": {
+                      "type": "boolean"
+                    },
+                    "include_end": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "known_count": {
+                  "type": "integer"
+                },
+                "unknown_count": {
+                  "type": "integer"
+                },
+                "complete": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "lower": {
+                  "type": "integer"
+                },
+                "upper": {
+                  "type": "integer"
+                },
+                "half_day_count": {
+                  "type": "integer"
+                },
+                "source_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "data_version": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "common": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "markets",
+              "endpoints",
+              "known_count",
+              "unknown_count",
+              "complete",
+              "total",
+              "lower",
+              "upper"
+            ],
+            "properties": {
+              "markets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "endpoints": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "start",
+                  "end",
+                  "include_start",
+                  "include_end"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "include_start": {
+                    "type": "boolean"
+                  },
+                  "include_end": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "known_count": {
+                "type": "integer"
+              },
+              "unknown_count": {
+                "type": "integer"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "total": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "lower": {
+                "type": "integer"
+              },
+              "upper": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "NextTradingDayResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "engine_version",
+          "data_version",
+          "date_basis",
+          "default_date_zone",
+          "as_of",
+          "generated_at",
+          "human_verification_complete",
+          "point_in_time_supported",
+          "markets",
+          "scopes",
+          "time_zones",
+          "after",
+          "n",
+          "max_calendar_days",
+          "status",
+          "date",
+          "evaluated_through",
+          "first_unknown_date",
+          "confirmed_count",
+          "half_day_count",
+          "source_urls"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0-preview"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "date_basis": {
+            "const": "calendar_date_label"
+          },
+          "default_date_zone": {
+            "const": "Asia/Shanghai"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A2: the UTC instant this response was computed (ISO 8601, whole seconds). Answers about the current date are valid for this instant only. Not a point-in-time query; the as_of query parameter is still rejected."
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "description": "A3: when this response was generated; the same instant as as_of."
+          },
+          "human_verification_complete": {
+            "type": "boolean"
+          },
+          "point_in_time_supported": {
+            "const": false
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "SSE",
+                "HKEX",
+                "NB",
+                "SB"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "scopes": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "SSE": {
+                "type": "string"
+              },
+              "HKEX": {
+                "type": "string"
+              },
+              "NB": {
+                "type": "string"
+              },
+              "SB": {
+                "type": "string"
+              }
+            }
+          },
+          "time_zones": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "SSE": {
+                "type": "string"
+              },
+              "HKEX": {
+                "type": "string"
+              },
+              "NB": {
+                "type": "string"
+              },
+              "SB": {
+                "type": "string"
+              }
+            }
+          },
+          "after": {
+            "type": "string",
+            "format": "date"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "max_calendar_days": {
+            "const": 366
+          },
+          "status": {
+            "enum": [
+              "found",
+              "blocked_by_unknown",
+              "not_found_within_limit"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "evaluated_through": {
+            "type": "string",
+            "format": "date"
+          },
+          "first_unknown_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "confirmed_count": {
+            "type": "integer"
+          },
+          "half_day_count": {
+            "type": "integer"
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MismatchSide": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_id",
+          "local_date",
+          "time_zone",
+          "scope",
+          "product",
+          "status",
+          "engine_status",
+          "is_trading_day",
+          "quality",
+          "quality_basis",
+          "reason",
+          "reason_zh",
+          "source_ids",
+          "source_urls",
+          "data_version",
+          "provenance",
+          "audit_notice_ids",
+          "applied_notice_ids"
+        ],
+        "properties": {
+          "market_id": {
+            "enum": [
+              "SHFE",
+              "LME",
+              "COMEX"
+            ]
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "unknown"
+            ]
+          },
+          "engine_status": {
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "unknown",
+              "irregular"
+            ]
+          },
+          "is_trading_day": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "quality": {
+            "enum": [
+              "verified",
+              "provisional",
+              "unknown"
+            ]
+          },
+          "quality_basis": {
+            "enum": [
+              "approved_status_sources",
+              "explicit_provisional_calendar_tier",
+              "insufficient_daily_evidence"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_zh": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audit_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "applied_notice_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MismatchSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "derivation_version",
+          "data_version",
+          "engine_version",
+          "pair",
+          "year",
+          "date_basis",
+          "coverage_start",
+          "coverage_end",
+          "source_audit",
+          "semantics",
+          "source_versions",
+          "summary",
+          "rows"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1"
+          },
+          "derivation_version": {
+            "type": "string"
+          },
+          "data_version": {
+            "type": "string"
+          },
+          "engine_version": {
+            "type": "string"
+          },
+          "pair": {
+            "enum": [
+              "shfe-lme",
+              "shfe-comex"
+            ]
+          },
+          "year": {
+            "const": 2026
+          },
+          "date_basis": {
+            "const": "same_exchange_local_calendar_date"
+          },
+          "coverage_start": {
+            "const": "2026-01-01"
+          },
+          "coverage_end": {
+            "const": "2026-12-31"
+          },
+          "source_audit": {
+            "type": "string"
+          },
+          "semantics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "half_day_is_trading_day",
+              "weekend_is_trading_day",
+              "unknown_is_trading_day",
+              "irregular_is_trading_day",
+              "comparison",
+              "simultaneous_sessions",
+              "evening_only_reopenings_included",
+              "raw_weekend_events_interpreted_as_additional_days",
+              "settlement_calendar",
+              "point_in_time"
+            ],
+            "properties": {
+              "half_day_is_trading_day": {
+                "const": true
+              },
+              "weekend_is_trading_day": {
+                "const": false
+              },
+              "unknown_is_trading_day": {
+                "type": "null"
+              },
+              "irregular_is_trading_day": {
+                "type": "null"
+              },
+              "comparison": {
+                "const": "boolean_xor_or_null"
+              },
+              "simultaneous_sessions": {
+                "const": false
+              },
+              "evening_only_reopenings_included": {
+                "const": false
+              },
+              "raw_weekend_events_interpreted_as_additional_days": {
+                "const": false
+              },
+              "settlement_calendar": {
+                "const": false
+              },
+              "point_in_time": {
+                "const": false
+              }
+            }
+          },
+          "source_versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "record"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "record": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SourceRecord"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "coverage_complete",
+              "total",
+              "known",
+              "unknown",
+              "verified",
+              "provisional",
+              "mismatch",
+              "verified_mismatch",
+              "provisional_mismatch",
+              "left_open_right_closed",
+              "left_closed_right_open"
+            ],
+            "properties": {
+              "coverage_complete": {
+                "type": "boolean"
+              },
+              "total": {
+                "type": "integer"
+              },
+              "known": {
+                "type": "integer"
+              },
+              "unknown": {
+                "type": "integer"
+              },
+              "verified": {
+                "type": "integer"
+              },
+              "provisional": {
+                "type": "integer"
+              },
+              "mismatch": {
+                "type": "integer"
+              },
+              "verified_mismatch": {
+                "type": "integer"
+              },
+              "provisional_mismatch": {
+                "type": "integer"
+              },
+              "left_open_right_closed": {
+                "type": "integer"
+              },
+              "left_closed_right_open": {
+                "type": "integer"
+              }
+            }
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 365,
+            "maxItems": 365,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "left",
+                "right",
+                "mismatch",
+                "quality"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "left": {
+                  "$ref": "#/components/schemas/MismatchSide"
+                },
+                "right": {
+                  "$ref": "#/components/schemas/MismatchSide"
+                },
+                "mismatch": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "quality": {
+                  "enum": [
+                    "verified",
+                    "provisional",
+                    "unknown"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-data-version": "2026.10.22-rc.1"
+}
