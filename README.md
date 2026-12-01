@@ -1,11 +1,13 @@
 # Exchange holiday calendars / 交易所休市日历
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24710021.svg)](https://doi.org/10.5281/zenodo.24710021)
+
 Weekly, byte-preserving snapshots of Markets Open's free public exchange holiday and daily calendar files / 每周原样保存 Markets Open 免费公开的交易所休市与逐日日历文件。
 
 ## English
 
 Source: [Markets Open datasets](https://marketsopen.today/datasets).
-Repository: `futuresclock/exchange-holiday-calendars` (proposed destination).
+Repository: `futuresclock/exchange-holiday-calendars`.
 Only the twelve public files listed below are collected; this is a weekly
 snapshot, not a live alert service or a complete history of calendar revisions.
 Official exchange publications prevail.
@@ -86,15 +88,13 @@ Markets Open and Bruce Wang, retain license/source links, and indicate changes.
 Third-party exchange and government documents are linked for provenance; this
 license does not relicense those documents.
 
-**DOI: `[ZENODO_DOI_PENDING]`.** Bruce must enable this repository's Zenodo
-integration before the first GitHub Release; Claude then fills the real DOI into
-this README and `CITATION.cff`. No DOI is claimed yet. There is deliberately no
-invalid placeholder in the CFF `doi` field. Exact released versions can later be
-cited using their Zenodo version DOI; the concept DOI identifies the collection.
+**DOI: [10.5281/zenodo.24710021](https://doi.org/10.5281/zenodo.24710021)** (concept DOI, always resolves to the latest
+version). Each GitHub Release is archived by Zenodo with its own version DOI; the
+first release v2026.12.01.initial is [10.5281/zenodo.24710022](https://doi.org/10.5281/zenodo.24710022).
 
 > Wang, Bruce. Exchange holiday calendars / 交易所休市日历. Markets Open.
 > Snapshot date/version: [use the selected manifest or release]. CC BY 4.0.
-> DOI: [ZENODO_DOI_PENDING].
+> https://doi.org/10.5281/zenodo.24710021
 
 See [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json).
 
@@ -125,11 +125,10 @@ Webhook 投递、私有订阅与账户接口。公开事实修订不等于付费
 
 本地运行和测试见上方命令，无额外 Python 依赖。Workflow 配置为每周一 UTC 03:29
 （北京时间 11:29），仅有变化时提交、打标签并发 GitHub Release；无变化时三者均不做。
-当前仅本地准备。若提交后 Release 步骤失败，需检查 Actions 并人工恢复，
+若提交后 Release 步骤失败，需检查 Actions 并人工恢复，
 无变化重跑不会自动补发。
 
 采用 [CC BY 4.0](LICENSE)，署名 Markets Open 与 Bruce Wang，保留许可和来源，
 注明修改；第三方交易所和政府文件不在本许可的重新授权范围内。
-DOI 暂为 `[ZENODO_DOI_PENDING]`；Bruce 打开 Zenodo 仓库开关后，
-首个 Release 归档取得 DOI，再由 Claude 回填 README 和 `CITATION.cff`。
-取得前不宣称已有 DOI；可先按作者、标题、Markets Open、快照日期/版本及许可引用。
+DOI：[10.5281/zenodo.24710021](https://doi.org/10.5281/zenodo.24710021)（概念 DOI，始终指向最新版本）。每个 GitHub Release
+由 Zenodo 归档并分配版本 DOI；首个版本 v2026.12.01.initial 为 [10.5281/zenodo.24710022](https://doi.org/10.5281/zenodo.24710022)。

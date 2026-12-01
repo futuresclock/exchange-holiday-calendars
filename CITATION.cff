@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: dataset
-message: "Please cite Markets Open and the exact snapshot/release; DOI pending Zenodo activation."
+message: "Please cite Markets Open and the exact snapshot/release using the DOI below."
 title: "Exchange holiday calendars / 交易所休市日历"
 authors:
   - family-names: Wang
@@ -15,5 +15,4 @@ keywords:
   - Stock Connect
   - open data
 license: CC-BY-4.0
-# DOI: [ZENODO_DOI_PENDING]
-# Bruce enables Zenodo integration; Claude fills the assigned DOI after the first Release.
+doi: 10.5281/zenodo.24710021
