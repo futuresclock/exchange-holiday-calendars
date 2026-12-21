@@ -387,7 +387,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Comma-separated SSE,HKEX,NB,SB; unique IDs only"
+              "description": "Comma-separated registered market IDs (including SGX); unique IDs only. Existing counts retain primary-scope semantics; inspect venue_status and scopes in daily rows."
             }
           },
           {
@@ -1002,7 +1002,7 @@
     "/api/v1/markets/{id}/next-closure": {
       "get": {
         "operationId": "nextClosure",
-        "summary": "Next closed date or NEW named closure; current recovery context is separate",
+        "summary": "Next date with any loaded scope closed, naming closed scopes; kind=holiday excludes ordinary weekends",
         "parameters": [
           {
             "name": "id",
@@ -1735,6 +1735,9 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "venue_status",
+          "scopes_disagree",
+          "scopes",
           "market_id",
           "date",
           "scope",
@@ -1771,6 +1774,125 @@
           "coverage_end"
         ],
         "properties": {
+          "venue_status": {
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "irregular",
+              "unknown",
+              "mixed"
+            ],
+            "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+          },
+          "scopes_disagree": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "market_id",
+                "scope",
+                "scope_label",
+                "scope_label_zh",
+                "status",
+                "is_trading_day",
+                "reason",
+                "reason_zh",
+                "holiday_id",
+                "source_urls",
+                "source_checked_at",
+                "verified_at",
+                "coverage_start",
+                "coverage_end",
+                "date_basis"
+              ],
+              "properties": {
+                "market_id": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "scope_label": {
+                  "type": "string"
+                },
+                "scope_label_zh": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "open",
+                    "closed",
+                    "half_day",
+                    "irregular",
+                    "unknown"
+                  ]
+                },
+                "is_trading_day": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason_zh": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "holiday_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "source_checked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "verified_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "coverage_start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "coverage_end": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "date_basis": {
+                  "enum": [
+                    "calendar_date_label",
+                    "session_anchor_date"
+                  ]
+                }
+              }
+            }
+          },
           "market_id": {
             "type": "string"
           },
@@ -1982,6 +2104,9 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "venue_status",
+          "scopes_disagree",
+          "scopes",
           "market_id",
           "date",
           "scope",
@@ -2016,9 +2141,131 @@
           "data_version",
           "coverage_start",
           "coverage_end",
-          "days_away"
+          "days_away",
+          "closed_scopes",
+          "closure_label",
+          "closure_label_zh"
         ],
         "properties": {
+          "venue_status": {
+            "enum": [
+              "open",
+              "closed",
+              "half_day",
+              "irregular",
+              "unknown",
+              "mixed"
+            ],
+            "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+          },
+          "scopes_disagree": {
+            "type": "boolean"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "market_id",
+                "scope",
+                "scope_label",
+                "scope_label_zh",
+                "status",
+                "is_trading_day",
+                "reason",
+                "reason_zh",
+                "holiday_id",
+                "source_urls",
+                "source_checked_at",
+                "verified_at",
+                "coverage_start",
+                "coverage_end",
+                "date_basis"
+              ],
+              "properties": {
+                "market_id": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "scope_label": {
+                  "type": "string"
+                },
+                "scope_label_zh": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "open",
+                    "closed",
+                    "half_day",
+                    "irregular",
+                    "unknown"
+                  ]
+                },
+                "is_trading_day": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason_zh": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "holiday_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_urls": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "source_checked_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "verified_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "coverage_start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "coverage_end": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "date_basis": {
+                  "enum": [
+                    "calendar_date_label",
+                    "session_anchor_date"
+                  ]
+                }
+              }
+            }
+          },
           "market_id": {
             "type": "string"
           },
@@ -2225,6 +2472,18 @@
           "days_away": {
             "type": "integer",
             "minimum": 1
+          },
+          "closed_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "closure_label": {
+            "type": "string"
+          },
+          "closure_label_zh": {
+            "type": "string"
           }
         }
       },
@@ -4683,14 +4942,1459 @@
                   "type": "object",
                   "additionalProperties": false,
                   "properties": {
-                    "SSE": {
+                    "SHFE": {
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
                         "status",
                         "is_trading_day"
                       ],
                       "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "INE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "DCE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "CZCE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "GFEX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "CFFEX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "SGE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "SSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "SZSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "BSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
                         "status": {
                           "enum": [
                             "open",
@@ -4712,10 +6416,132 @@
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
                         "status",
                         "is_trading_day"
                       ],
                       "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
                         "status": {
                           "enum": [
                             "open",
@@ -4737,10 +6563,132 @@
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
                         "status",
                         "is_trading_day"
                       ],
                       "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
                         "status": {
                           "enum": [
                             "open",
@@ -4762,10 +6710,1749 @@
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
                         "status",
                         "is_trading_day"
                       ],
                       "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "TWSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "KRX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "JPX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "SGX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "BMD": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "LME": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "ICE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "COMEX": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "CBOT": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "CME": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown"
+                          ]
+                        },
+                        "is_trading_day": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "NYSE": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "venue_status",
+                        "scopes_disagree",
+                        "scopes",
+                        "status",
+                        "is_trading_day"
+                      ],
+                      "properties": {
+                        "venue_status": {
+                          "enum": [
+                            "open",
+                            "closed",
+                            "half_day",
+                            "irregular",
+                            "unknown",
+                            "mixed"
+                          ],
+                          "description": "Combination of every loaded day-level scope on this date. mixed means statuses differ; use this for venue presentation. Legacy status/is_trading_day/counts still describe the original primary scope."
+                        },
+                        "scopes_disagree": {
+                          "type": "boolean"
+                        },
+                        "scopes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "market_id",
+                              "scope",
+                              "scope_label",
+                              "scope_label_zh",
+                              "status",
+                              "is_trading_day",
+                              "reason",
+                              "reason_zh",
+                              "holiday_id",
+                              "source_urls",
+                              "source_checked_at",
+                              "verified_at",
+                              "coverage_start",
+                              "coverage_end",
+                              "date_basis"
+                            ],
+                            "properties": {
+                              "market_id": {
+                                "type": "string"
+                              },
+                              "scope": {
+                                "type": "string"
+                              },
+                              "scope_label": {
+                                "type": "string"
+                              },
+                              "scope_label_zh": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "closed",
+                                  "half_day",
+                                  "irregular",
+                                  "unknown"
+                                ]
+                              },
+                              "is_trading_day": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "reason_zh": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holiday_id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "source_urls": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "source_checked_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "verified_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date"
+                              },
+                              "coverage_start": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "coverage_end": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "date_basis": {
+                                "enum": [
+                                  "calendar_date_label",
+                                  "session_anchor_date"
+                                ]
+                              }
+                            }
+                          }
+                        },
                         "status": {
                           "enum": [
                             "open",
@@ -4817,10 +8504,30 @@
               "properties": {
                 "market_id": {
                   "enum": [
+                    "SHFE",
+                    "INE",
+                    "DCE",
+                    "CZCE",
+                    "GFEX",
+                    "CFFEX",
+                    "SGE",
                     "SSE",
+                    "SZSE",
+                    "BSE",
                     "HKEX",
                     "NB",
-                    "SB"
+                    "SB",
+                    "TWSE",
+                    "KRX",
+                    "JPX",
+                    "SGX",
+                    "BMD",
+                    "LME",
+                    "ICE",
+                    "COMEX",
+                    "CBOT",
+                    "CME",
+                    "NYSE"
                   ]
                 },
                 "scope": {
@@ -4987,7 +8694,8 @@
           "first_unknown_date",
           "confirmed_count",
           "half_day_count",
-          "source_urls"
+          "source_urls",
+          "records"
         ],
         "properties": {
           "schema_version": {
@@ -5027,10 +8735,30 @@
             "type": "array",
             "items": {
               "enum": [
+                "SHFE",
+                "INE",
+                "DCE",
+                "CZCE",
+                "GFEX",
+                "CFFEX",
+                "SGE",
                 "SSE",
+                "SZSE",
+                "BSE",
                 "HKEX",
                 "NB",
-                "SB"
+                "SB",
+                "TWSE",
+                "KRX",
+                "JPX",
+                "SGX",
+                "BMD",
+                "LME",
+                "ICE",
+                "COMEX",
+                "CBOT",
+                "CME",
+                "NYSE"
               ]
             },
             "minItems": 1,
@@ -5041,7 +8769,34 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "SHFE": {
+                "type": "string"
+              },
+              "INE": {
+                "type": "string"
+              },
+              "DCE": {
+                "type": "string"
+              },
+              "CZCE": {
+                "type": "string"
+              },
+              "GFEX": {
+                "type": "string"
+              },
+              "CFFEX": {
+                "type": "string"
+              },
+              "SGE": {
+                "type": "string"
+              },
               "SSE": {
+                "type": "string"
+              },
+              "SZSE": {
+                "type": "string"
+              },
+              "BSE": {
                 "type": "string"
               },
               "HKEX": {
@@ -5051,6 +8806,39 @@
                 "type": "string"
               },
               "SB": {
+                "type": "string"
+              },
+              "TWSE": {
+                "type": "string"
+              },
+              "KRX": {
+                "type": "string"
+              },
+              "JPX": {
+                "type": "string"
+              },
+              "SGX": {
+                "type": "string"
+              },
+              "BMD": {
+                "type": "string"
+              },
+              "LME": {
+                "type": "string"
+              },
+              "ICE": {
+                "type": "string"
+              },
+              "COMEX": {
+                "type": "string"
+              },
+              "CBOT": {
+                "type": "string"
+              },
+              "CME": {
+                "type": "string"
+              },
+              "NYSE": {
                 "type": "string"
               }
             }
@@ -5059,7 +8847,34 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "SHFE": {
+                "type": "string"
+              },
+              "INE": {
+                "type": "string"
+              },
+              "DCE": {
+                "type": "string"
+              },
+              "CZCE": {
+                "type": "string"
+              },
+              "GFEX": {
+                "type": "string"
+              },
+              "CFFEX": {
+                "type": "string"
+              },
+              "SGE": {
+                "type": "string"
+              },
               "SSE": {
+                "type": "string"
+              },
+              "SZSE": {
+                "type": "string"
+              },
+              "BSE": {
                 "type": "string"
               },
               "HKEX": {
@@ -5069,6 +8884,39 @@
                 "type": "string"
               },
               "SB": {
+                "type": "string"
+              },
+              "TWSE": {
+                "type": "string"
+              },
+              "KRX": {
+                "type": "string"
+              },
+              "JPX": {
+                "type": "string"
+              },
+              "SGX": {
+                "type": "string"
+              },
+              "BMD": {
+                "type": "string"
+              },
+              "LME": {
+                "type": "string"
+              },
+              "ICE": {
+                "type": "string"
+              },
+              "COMEX": {
+                "type": "string"
+              },
+              "CBOT": {
+                "type": "string"
+              },
+              "CME": {
+                "type": "string"
+              },
+              "NYSE": {
                 "type": "string"
               }
             }
@@ -5120,6 +8968,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketDayRecord"
             }
           }
         }
