@@ -12,7 +12,7 @@
     }
   ],
   "paths": {
-    "/api/mismatch/{pair}/2026.json": {
+    "/api/mismatch/{pair}/{year}.json": {
       "get": {
         "operationId": "latestMismatchSnapshot",
         "summary": "Latest frozen local daytime calendar comparison; revalidates, no query parameters",
@@ -25,6 +25,17 @@
               "enum": [
                 "shfe-lme",
                 "shfe-comex"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                2026,
+                2027
               ]
             }
           }
@@ -119,7 +130,7 @@
         }
       }
     },
-    "/api/mismatch/{pair}/2026/{sha256}.json": {
+    "/api/mismatch/{pair}/{year}/{sha256}.json": {
       "get": {
         "operationId": "immutableMismatchSnapshot",
         "summary": "Stored canonical JSON snapshot addressed by SHA-256; immutable, no runtime recalculation",
@@ -132,6 +143,17 @@
               "enum": [
                 "shfe-lme",
                 "shfe-comex"
+              ]
+            }
+          },
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                2026,
+                2027
               ]
             }
           },
@@ -505,7 +527,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "description": "ISO calendar-date label, NOT an instant. A timestamp is accepted and its date is used as written, without time-zone conversion. Defaults to today in Asia/Shanghai for every endpoint.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -622,7 +644,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "description": "ISO calendar-date label, NOT an instant. A timestamp is accepted and its date is used as written, without time-zone conversion. Defaults to today in Asia/Shanghai for every endpoint.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -762,7 +784,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "description": "ISO calendar-date label, NOT an instant. A timestamp is accepted and its date is used as written, without time-zone conversion. Defaults to today in Asia/Shanghai for every endpoint.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -1042,7 +1064,7 @@
           {
             "name": "after",
             "in": "query",
-            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "description": "ISO calendar-date label, NOT an instant. A timestamp is accepted and its date is used as written, without time-zone conversion. Defaults to today in Asia/Shanghai for every endpoint.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -1315,7 +1337,7 @@
           {
             "name": "date",
             "in": "query",
-            "description": "ISO calendar-date label, NOT an instant. Defaults to today in Asia/Shanghai for every endpoint.",
+            "description": "ISO calendar-date label, NOT an instant. A timestamp is accepted and its date is used as written, without time-zone conversion. Defaults to today in Asia/Shanghai for every endpoint.",
             "schema": {
               "type": "string",
               "format": "date"
@@ -2500,6 +2522,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "date",
           "china",
           "coverage_status",
@@ -2538,6 +2564,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "date": {
             "type": "string",
@@ -2613,6 +2655,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "date",
           "schedule_context",
           "record",
@@ -2653,6 +2699,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "date": {
             "type": "string",
@@ -2886,6 +2948,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "market_id",
           "year",
           "scope",
@@ -2931,6 +2997,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "market_id": {
             "type": "string"
@@ -3307,6 +3389,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "market_id",
           "after",
           "kind",
@@ -3348,6 +3434,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "market_id": {
             "type": "string"
@@ -3828,6 +3930,7 @@
               "SHFE.br",
               "SHFE.sp",
               "SHFE.op",
+              "SHFE.cm",
               "INE.sc",
               "INE.lu",
               "INE.nr",
@@ -3889,6 +3992,7 @@
               "CZCE.ZC",
               "GFEX.si",
               "GFEX.lc",
+              "GFEX.li",
               "GFEX.ps",
               "GFEX.pt",
               "GFEX.pd",
@@ -4079,6 +4183,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "product_data_date",
           "products"
         ],
@@ -4115,6 +4223,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "product_data_date": {
             "type": "string",
@@ -4182,6 +4306,7 @@
               "SHFE.br",
               "SHFE.sp",
               "SHFE.op",
+              "SHFE.cm",
               "INE.sc",
               "INE.lu",
               "INE.nr",
@@ -4243,6 +4368,7 @@
               "CZCE.ZC",
               "GFEX.si",
               "GFEX.lc",
+              "GFEX.li",
               "GFEX.ps",
               "GFEX.pt",
               "GFEX.pd",
@@ -4742,6 +4868,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "date",
           "record"
         ],
@@ -4779,6 +4909,22 @@
           "point_in_time_supported": {
             "const": false
           },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
+          },
           "date": {
             "type": "string",
             "format": "date"
@@ -4801,6 +4947,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "date",
           "default_schedule_data_version",
           "defaults"
@@ -4839,6 +4989,22 @@
           "point_in_time_supported": {
             "const": false
           },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
+          },
           "date": {
             "type": "string",
             "format": "date"
@@ -4867,6 +5033,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "start",
           "end",
           "include_start",
@@ -4908,6 +5078,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "start": {
             "type": "string",
@@ -8682,6 +8868,10 @@
           "generated_at",
           "human_verification_complete",
           "point_in_time_supported",
+          "source",
+          "attribution",
+          "license",
+          "terms",
           "markets",
           "scopes",
           "time_zones",
@@ -8730,6 +8920,22 @@
           },
           "point_in_time_supported": {
             "const": false
+          },
+          "source": {
+            "const": "https://marketsopen.today",
+            "description": "Publisher of this response."
+          },
+          "attribution": {
+            "const": "Markets Open (marketsopen.today), CC BY 4.0",
+            "description": "Credit line. Required wherever the data is shown or redistributed (CC BY 4.0); keep it with stored copies."
+          },
+          "license": {
+            "const": "CC-BY-4.0",
+            "description": "SPDX identifier of the data licence."
+          },
+          "terms": {
+            "const": "https://marketsopen.today/datasets#use-our-data",
+            "description": "Terms of use and how to credit."
           },
           "markets": {
             "type": "array",
@@ -9152,16 +9358,21 @@
             ]
           },
           "year": {
-            "const": 2026
+            "enum": [
+              2026,
+              2027
+            ]
           },
           "date_basis": {
             "const": "same_exchange_local_calendar_date"
           },
           "coverage_start": {
-            "const": "2026-01-01"
+            "type": "string",
+            "format": "date"
           },
           "coverage_end": {
-            "const": "2026-12-31"
+            "type": "string",
+            "format": "date"
           },
           "source_audit": {
             "type": "string"
@@ -9295,7 +9506,7 @@
           "rows": {
             "type": "array",
             "minItems": 365,
-            "maxItems": 365,
+            "maxItems": 366,
             "items": {
               "type": "object",
               "additionalProperties": false,

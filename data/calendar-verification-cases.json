@@ -796,13 +796,13 @@
     {
       "id": "china-unknown-year",
       "market": "SSE",
-      "date": "2027-01-04",
+      "date": "2028-01-04",
       "expected": {
         "status": "unknown",
         "is_trading_day": null
       },
       "label": "Unapproved future year is unknown, not closed",
-      "api_path": "/api/v1/markets/SSE/status?date=2027-01-04",
+      "api_path": "/api/v1/markets/SSE/status?date=2028-01-04",
       "source_urls": [],
       "field_provenance": {
         "status": {
